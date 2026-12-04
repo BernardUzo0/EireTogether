@@ -26,8 +26,13 @@ public class EventDetailActivity extends AppCompatActivity {
         String eventId = getIntent()
                 .getStringExtra(MainActivity.EXTRA_EVENT_ID);
 
+        // check whether the event was opened from subscriptions
+        boolean fromSubscriptions = getIntent()
+                .getBooleanExtra("from_subscriptions", false);
+
         // return to the main activity in landscape
-        if (getResources().getConfiguration().orientation
+        if (!fromSubscriptions
+                && getResources().getConfiguration().orientation
                 == Configuration.ORIENTATION_LANDSCAPE) {
 
             Intent intent = new Intent(
@@ -52,7 +57,7 @@ public class EventDetailActivity extends AppCompatActivity {
             return;
         }
 
-        // load the portrait details screen
+        // load the event details screen
         setContentView(R.layout.activity_event_detail);
 
         if (savedInstanceState == null) {

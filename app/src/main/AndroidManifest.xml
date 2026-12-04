@@ -15,6 +15,15 @@
         android:theme="@style/Theme.EireTogether">
 
         <activity
+            android:name=".MySubscriptionsActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".AddEventActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
             android:name=".EventDetailActivity"
             android:exported="false" />
 

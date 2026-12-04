@@ -30,6 +30,7 @@ public class MainActivity extends AppCompatActivity
     private FirebaseAuth mAuth;
 
     private Button btnLogout;
+    private Button btnSubscriptions;
 
     private EditText editSearch;
     private Spinner categorySpinner;
@@ -65,6 +66,8 @@ public class MainActivity extends AppCompatActivity
         }
 
         btnLogout = findViewById(R.id.btnLogout);
+
+        btnSubscriptions = findViewById(R.id.btnSubscriptions);
 
         // restore the selected event after rotation
         if (savedInstanceState != null) {
@@ -133,6 +136,17 @@ public class MainActivity extends AppCompatActivity
                 openPortraitDetails(eventId);
             }
         }
+
+        // open the user's subscriptions
+        btnSubscriptions.setOnClickListener(v -> {
+
+            Intent intent = new Intent(
+                    MainActivity.this,
+                    MySubscriptionsActivity.class
+            );
+
+            startActivity(intent);
+        });
 
         // log the user out
         btnLogout.setOnClickListener(v -> {

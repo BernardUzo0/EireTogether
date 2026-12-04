@@ -4,13 +4,17 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 
+import com.google.android.gms.tasks.Task;
 import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseReference;
@@ -29,8 +33,18 @@ public class EventDetailFragment extends Fragment {
     private TextView txtTitle;
     private TextView txtInformation;
 
+    private Button btnSubscribe;
+
     private DatabaseReference eventReference;
     private ValueEventListener eventListener;
+
+    private DatabaseReference subscriptionReference;
+    private ValueEventListener subscriptionListener;
+
+    private boolean subscribed = false;
+    private boolean subscriptionLoaded = false;
+    private boolean eventAvailable = false;
+    private boolean saving = false;
 
     public EventDetailFragment() {
         // required empty constructor
@@ -69,6 +83,11 @@ public class EventDetailFragment extends Fragment {
         txtInformation =
                 view.findViewById(R.id.txtDetailInformation);
 
+        btnSubscribe = view.findViewById(R.id.btnSubscribe);
+
+        // subscribe or unsubscribe when clicked
+        btnSubscribe.setOnClickListener(v -> toggleSubscription());
+
         return view;
     }
 
@@ -80,6 +99,11 @@ public class EventDetailFragment extends Fragment {
         String eventId = requireArguments()
                 .getString(ARG_EVENT_ID);
 
+        eventAvailable = false;
+        subscriptionLoaded = false;
+
+        updateSubscriptionButton();
+
         if (eventId == null || eventId.isEmpty()) {
 
             txtInformation.setText(
@@ -89,18 +113,24 @@ public class EventDetailFragment extends Fragment {
             return;
         }
 
-        if (FirebaseAuth.getInstance().getCurrentUser() == null) {
+        FirebaseUser user =
+                FirebaseAuth.getInstance().getCurrentUser();
+
+        if (user == null) {
             return;
         }
 
+        // retrieve the event and subscription status
         loadEvent(eventId);
+
+        loadSubscription(user.getUid(), eventId);
     }
 
     private void loadEvent(String eventId) {
 
         txtInformation.setText("Loading event details...");
 
-        // connect to the selected event in firebase
+        // connect to the selected event
         eventReference = FirebaseDatabase.getInstance(
                 getString(R.string.database_url)
         ).getReference("events").child(eventId);
@@ -117,6 +147,8 @@ public class EventDetailFragment extends Fragment {
 
                 Event event = snapshot.getValue(Event.class);
 
+                eventAvailable = event != null;
+
                 if (event != null) {
 
                     displayEvent(event);
@@ -129,11 +161,15 @@ public class EventDetailFragment extends Fragment {
                             "This event could not be found"
                     );
                 }
+
+                updateSubscriptionButton();
             }
 
             @Override
             public void onCancelled(
                     @NonNull DatabaseError error) {
+
+                eventAvailable = false;
 
                 if (txtInformation != null) {
 
@@ -141,10 +177,144 @@ public class EventDetailFragment extends Fragment {
                             "Unable to load event details"
                     );
                 }
+
+                updateSubscriptionButton();
             }
         };
 
         eventReference.addValueEventListener(eventListener);
+    }
+
+    private void loadSubscription(String userId, String eventId) {
+
+        // connect to the user's subscription
+        subscriptionReference = FirebaseDatabase.getInstance(
+                        getString(R.string.database_url)
+                ).getReference("subscriptions")
+                .child(userId)
+                .child(eventId);
+
+        subscriptionListener = new ValueEventListener() {
+
+            @Override
+            public void onDataChange(
+                    @NonNull DataSnapshot snapshot) {
+
+                // check whether the subscription exists
+                subscribed = Boolean.TRUE.equals(
+                        snapshot.getValue(Boolean.class)
+                );
+
+                subscriptionLoaded = true;
+
+                updateSubscriptionButton();
+            }
+
+            @Override
+            public void onCancelled(
+                    @NonNull DatabaseError error) {
+
+                subscriptionLoaded = false;
+
+                updateSubscriptionButton();
+
+                showMessage("Unable to load subscription");
+            }
+        };
+
+        subscriptionReference.addValueEventListener(
+                subscriptionListener
+        );
+    }
+
+    private void toggleSubscription() {
+
+        if (subscriptionReference == null
+                || !subscriptionLoaded
+                || !eventAvailable
+                || saving) {
+
+            return;
+        }
+
+        saving = true;
+
+        updateSubscriptionButton();
+
+        boolean removingSubscription = subscribed;
+
+        Task<Void> task;
+
+        if (removingSubscription) {
+
+            // remove the subscription from firebase
+            task = subscriptionReference.removeValue();
+
+        } else {
+
+            // save the subscription to firebase
+            task = subscriptionReference.setValue(true);
+        }
+
+        task.addOnSuccessListener(unused -> {
+
+            saving = false;
+
+            updateSubscriptionButton();
+
+            if (removingSubscription) {
+
+                showMessage("Unsubscribed successfully");
+
+            } else {
+
+                showMessage("Subscribed successfully");
+            }
+
+        }).addOnFailureListener(error -> {
+
+            saving = false;
+
+            updateSubscriptionButton();
+
+            showMessage("Unable to update subscription");
+        });
+    }
+
+    private void updateSubscriptionButton() {
+
+        if (btnSubscribe == null) {
+            return;
+        }
+
+        // hide the button if no event is selected
+        btnSubscribe.setVisibility(
+                eventAvailable ? View.VISIBLE : View.GONE
+        );
+
+        // prevent clicks while loading or saving
+        btnSubscribe.setEnabled(
+                eventAvailable
+                        && subscriptionLoaded
+                        && !saving
+        );
+
+        if (saving) {
+
+            btnSubscribe.setText("Saving...");
+
+        } else if (!subscriptionLoaded) {
+
+            btnSubscribe.setText("Subscription unavailable");
+
+        } else if (subscribed) {
+
+            btnSubscribe.setText("Unsubscribe from Event");
+
+        } else {
+
+            btnSubscribe.setText("Subscribe to Event");
+        }
     }
 
     private void displayEvent(Event event) {
@@ -263,16 +433,40 @@ public class EventDetailFragment extends Fragment {
         }
     }
 
+    // display a message to the user
+    private void showMessage(String message) {
+
+        if (isAdded() && getView() != null) {
+
+            Toast.makeText(
+                    requireContext(),
+                    message,
+                    Toast.LENGTH_SHORT
+            ).show();
+        }
+    }
+
     @Override
     public void onStop() {
         super.onStop();
 
-        // remove the firebase listener
+        // remove the event listener
         if (eventReference != null && eventListener != null) {
 
             eventReference.removeEventListener(eventListener);
 
             eventListener = null;
+        }
+
+        // remove the subscription listener
+        if (subscriptionReference != null
+                && subscriptionListener != null) {
+
+            subscriptionReference.removeEventListener(
+                    subscriptionListener
+            );
+
+            subscriptionListener = null;
         }
     }
 
@@ -281,6 +475,7 @@ public class EventDetailFragment extends Fragment {
 
         txtTitle = null;
         txtInformation = null;
+        btnSubscribe = null;
 
         super.onDestroyView();
     }

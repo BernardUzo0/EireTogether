@@ -26,6 +26,17 @@
     "events": {
       ".read": "auth != null",
       ".write": false
+    },
+
+    "subscriptions": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$eventId": {
+          ".write": "auth != null && auth.uid === $uid && (!newData.exists() || root.child('events').child($eventId).exists())",
+          ".validate": "newData.val() === true"
+        }
+      }
     }
+
   }
 }
