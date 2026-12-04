@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/background"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="24dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/app_name"
+            android:textSize="36sp"
+            android:textStyle="bold"
+            android:textColor="@color/primary" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Administrator Dashboard"
+            android:textSize="22sp"
+            android:textStyle="bold"
+            android:textColor="@color/text_colour"
+            android:layout_marginBottom="24dp" />
+
+        <TextView
+            android:id="@+id/txtAdminEmail"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Administrator"
+            android:textSize="16sp"
+            android:textColor="@color/text_colour"
+            android:layout_marginBottom="24dp" />
+
+        <Button
+            android:id="@+id/btnAddEvent"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Add Event or Service"
+            android:textColor="@color/white"
+            android:backgroundTint="@color/primary"
+            android:enabled="false" />
+
+        <Button
+            android:id="@+id/btnViewEvents"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="View Community Events"
+            android:textColor="@color/white"
+            android:backgroundTint="@color/primary"
+            android:layout_marginTop="12dp"
+            android:enabled="false" />
+
+        <Button
+            android:id="@+id/btnViewFeedback"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="View Event Feedback"
+            android:textColor="@color/white"
+            android:backgroundTint="@color/primary"
+            android:layout_marginTop="12dp"
+            android:enabled="false" />
+
+        <Button
+            android:id="@+id/btnAdminLogout"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Log out"
+            android:textColor="@color/primary"
+            android:backgroundTint="@color/light_green"
+            android:layout_marginTop="32dp" />
+
+    </LinearLayout>
+
+</ScrollView>

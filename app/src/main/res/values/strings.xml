@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">EireTogether</string>
+    <string name="database_url">https://eiretogether-default-rtdb.europe-west1.firebasedatabase.app/</string>
 </resources>

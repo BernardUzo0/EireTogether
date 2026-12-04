@@ -7,13 +7,21 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.database.DataSnapshot;
+import com.google.firebase.database.DatabaseError;
+import com.google.firebase.database.DatabaseReference;
+import com.google.firebase.database.FirebaseDatabase;
+import com.google.firebase.database.ValueEventListener;
 
 public class LoginActivity extends AppCompatActivity {
 
     private FirebaseAuth mAuth;
+    private DatabaseReference database;
 
     private EditText editEmail;
     private EditText editPassword;
@@ -21,13 +29,19 @@ public class LoginActivity extends AppCompatActivity {
     private Button btnLogin;
     private Button btnRegister;
 
+    private boolean checkingRole = false;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_login);
 
-        // initialise firebase authentication
+        // initialise firebase
         mAuth = FirebaseAuth.getInstance();
+
+        database = FirebaseDatabase.getInstance(
+                getString(R.string.database_url)
+        ).getReference();
 
         // connect the xml elements
         editEmail = findViewById(R.id.editEmail);
@@ -55,9 +69,9 @@ public class LoginActivity extends AppCompatActivity {
     protected void onStart() {
         super.onStart();
 
-        // check if the user is already logged in
+        // check for an existing session
         if (mAuth.getCurrentUser() != null) {
-            openMainActivity();
+            checkUserRole();
         }
     }
 
@@ -73,7 +87,7 @@ public class LoginActivity extends AppCompatActivity {
             return;
         }
 
-        // check that the password is entered
+        // validate the password
         if (password.isEmpty()) {
             editPassword.setError("Enter your password");
             editPassword.requestFocus();
@@ -87,20 +101,14 @@ public class LoginActivity extends AppCompatActivity {
         mAuth.signInWithEmailAndPassword(email, password)
                 .addOnCompleteListener(this, task -> {
 
-                    btnLogin.setEnabled(true);
-                    btnRegister.setEnabled(true);
-
                     if (task.isSuccessful()) {
 
-                        Toast.makeText(
-                                this,
-                                "Login successful",
-                                Toast.LENGTH_SHORT
-                        ).show();
-
-                        openMainActivity();
+                        checkUserRole();
 
                     } else {
+
+                        btnLogin.setEnabled(true);
+                        btnRegister.setEnabled(true);
 
                         Toast.makeText(
                                 this,
@@ -111,13 +119,107 @@ public class LoginActivity extends AppCompatActivity {
                 });
     }
 
-    private void openMainActivity() {
+    private void checkUserRole() {
 
-        // open the home screen
-        Intent intent = new Intent(
-                LoginActivity.this,
-                MainActivity.class
-        );
+        FirebaseUser currentUser = mAuth.getCurrentUser();
+
+        if (currentUser == null || checkingRole) {
+            return;
+        }
+
+        checkingRole = true;
+
+        btnLogin.setEnabled(false);
+        btnRegister.setEnabled(false);
+
+        String uid = currentUser.getUid();
+
+        // locate the user's database profile
+        DatabaseReference userReference =
+                database.child("users").child(uid);
+
+        userReference.addListenerForSingleValueEvent(
+                new ValueEventListener() {
+
+                    @Override
+                    public void onDataChange(
+                            @NonNull DataSnapshot snapshot) {
+
+                        if (isFinishing() || isDestroyed()) {
+                            return;
+                        }
+
+                        // create a profile for a new user
+                        if (!snapshot.exists()) {
+
+                            User user = new User(
+                                    currentUser.getEmail(),
+                                    "user"
+                            );
+
+                            userReference.setValue(user)
+                                    .addOnCompleteListener(
+                                            LoginActivity.this, task -> {
+
+                                                if (task.isSuccessful()) {
+
+                                                    openDashboard("user");
+
+                                                } else {
+
+                                                    loginError(
+                                                            "Unable to create user profile"
+                                                    );
+                                                }
+                                            });
+
+                        } else {
+
+                            // retrieve the existing role
+                            String role = snapshot.child("role")
+                                    .getValue(String.class);
+
+                            openDashboard(role);
+                        }
+                    }
+
+                    @Override
+                    public void onCancelled(
+                            @NonNull DatabaseError error) {
+
+                        if (isFinishing() || isDestroyed()) {
+                            return;
+                        }
+
+                        loginError("Database error: " + error.getMessage());
+                    }
+                });
+    }
+
+    private void openDashboard(String role) {
+
+        Intent intent;
+
+        // select the correct dashboard
+        if ("admin".equals(role)) {
+
+            intent = new Intent(
+                    LoginActivity.this,
+                    AdminActivity.class
+            );
+
+        } else if ("user".equals(role)) {
+
+            intent = new Intent(
+                    LoginActivity.this,
+                    MainActivity.class
+            );
+
+        } else {
+
+            loginError("Invalid user role");
+            return;
+        }
 
         intent.setFlags(
                 Intent.FLAG_ACTIVITY_NEW_TASK
@@ -126,5 +228,22 @@ public class LoginActivity extends AppCompatActivity {
 
         startActivity(intent);
         finish();
+    }
+
+    private void loginError(String message) {
+
+        // reset the login session
+        mAuth.signOut();
+
+        checkingRole = false;
+
+        btnLogin.setEnabled(true);
+        btnRegister.setEnabled(true);
+
+        Toast.makeText(
+                this,
+                message,
+                Toast.LENGTH_LONG
+        ).show();
     }
 }

@@ -91,10 +91,10 @@ public class RegisterActivity extends AppCompatActivity {
                                 Toast.LENGTH_SHORT
                         ).show();
 
-                        // open the main activity
+                        // return to login to create the user profile
                         Intent intent = new Intent(
                                 RegisterActivity.this,
-                                MainActivity.class
+                                LoginActivity.class
                         );
 
                         intent.setFlags(
