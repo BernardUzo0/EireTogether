@@ -15,6 +15,10 @@
         android:theme="@style/Theme.EireTogether">
 
         <activity
+            android:name=".EventDetailActivity"
+            android:exported="false" />
+
+        <activity
             android:name=".AdminActivity"
             android:exported="false" />
 

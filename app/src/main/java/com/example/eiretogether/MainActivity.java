@@ -1,19 +1,29 @@
 package com.example.eiretogether;
 
 import android.content.Intent;
+import android.content.res.Configuration;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.Toast;
 
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.fragment.app.Fragment;
+import androidx.fragment.app.FragmentManager;
 
 import com.google.firebase.auth.FirebaseAuth;
 
 public class MainActivity extends AppCompatActivity
         implements EventListFragment.OnEventSelectedListener {
 
+    public static final String EXTRA_EVENT_ID = "event_id";
+
+    private static final String STATE_SELECTED = "selected_event";
+
     private FirebaseAuth mAuth;
     private Button btnLogout;
+
+    private String selectedEventId;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -23,18 +33,78 @@ public class MainActivity extends AppCompatActivity
         // initialise firebase authentication
         mAuth = FirebaseAuth.getInstance();
 
+        if (mAuth.getCurrentUser() == null) {
+
+            openLoginActivity();
+
+            return;
+        }
+
         btnLogout = findViewById(R.id.btnLogout);
 
-        // display the event list fragment
-        if (savedInstanceState == null) {
+        // restore the selected event after rotation
+        if (savedInstanceState != null) {
 
-            getSupportFragmentManager()
-                    .beginTransaction()
+            selectedEventId = savedInstanceState
+                    .getString(STATE_SELECTED);
+        }
+
+        // retrieve an event sent from the details activity
+        String requestedEvent = getIntent()
+                .getStringExtra(EXTRA_EVENT_ID);
+
+        if (requestedEvent != null) {
+
+            selectedEventId = requestedEvent;
+
+            getIntent().removeExtra(EXTRA_EVENT_ID);
+        }
+
+        FragmentManager manager = getSupportFragmentManager();
+
+        // display the event list fragment
+        if (manager.findFragmentById(R.id.listContainer) == null) {
+
+            manager.beginTransaction()
                     .replace(
                             R.id.listContainer,
                             new EventListFragment()
                     )
-                    .commit();
+                    .commitNow();
+        }
+
+        // check the current screen orientation
+        if (isLandscape()) {
+
+            if (manager.findFragmentById(R.id.detailContainer)
+                    == null || requestedEvent != null) {
+
+                showLandscapeDetails(selectedEventId);
+            }
+
+        } else {
+
+            // remove the previous landscape details fragment
+            Fragment oldDetails = manager.findFragmentById(
+                    R.id.detailContainer
+            );
+
+            if (oldDetails != null) {
+
+                manager.beginTransaction()
+                        .remove(oldDetails)
+                        .commitNow();
+            }
+
+            // open the selected event after rotating to portrait
+            if (selectedEventId != null) {
+
+                String eventId = selectedEventId;
+
+                selectedEventId = null;
+
+                openPortraitDetails(eventId);
+            }
         }
 
         // log the user out
@@ -56,8 +126,9 @@ public class MainActivity extends AppCompatActivity
     protected void onStart() {
         super.onStart();
 
-        // check that the user is logged in
-        if (mAuth.getCurrentUser() == null) {
+        // check that the user is still logged in
+        if (!isFinishing() && mAuth.getCurrentUser() == null) {
+
             openLoginActivity();
         }
     }
@@ -65,12 +136,94 @@ public class MainActivity extends AppCompatActivity
     @Override
     public void onEventSelected(Event event) {
 
-        // display the selected event temporarily
-        Toast.makeText(
-                this,
-                event.title,
-                Toast.LENGTH_SHORT
-        ).show();
+        // check that the event has a valid id
+        if (event.event_id == null || event.event_id.isEmpty()) {
+            return;
+        }
+
+        // choose how to display the selected event
+        if (isLandscape()) {
+
+            showLandscapeDetails(event.event_id);
+
+        } else {
+
+            openPortraitDetails(event.event_id);
+        }
+    }
+
+    private void openPortraitDetails(String eventId) {
+
+        // open a separate activity in portrait
+        Intent intent = new Intent(
+                MainActivity.this,
+                EventDetailActivity.class
+        );
+
+        intent.putExtra(EXTRA_EVENT_ID, eventId);
+
+        startActivity(intent);
+    }
+
+    private void showLandscapeDetails(String eventId) {
+
+        selectedEventId = eventId;
+
+        // replace the right-hand fragment in landscape
+        getSupportFragmentManager()
+                .beginTransaction()
+                .replace(
+                        R.id.detailContainer,
+                        EventDetailFragment.newInstance(eventId)
+                )
+                .commit();
+    }
+
+    private boolean isLandscape() {
+
+        // compare the current orientation with landscape
+        return getResources()
+                .getConfiguration()
+                .orientation == Configuration.ORIENTATION_LANDSCAPE;
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+
+        setIntent(intent);
+
+        // retrieve the event after rotating the details activity
+        String eventId = intent.getStringExtra(EXTRA_EVENT_ID);
+
+        if (eventId != null) {
+
+            intent.removeExtra(EXTRA_EVENT_ID);
+
+            if (isLandscape()) {
+
+                showLandscapeDetails(eventId);
+
+            } else {
+
+                selectedEventId = null;
+
+                openPortraitDetails(eventId);
+            }
+        }
+    }
+
+    @Override
+    protected void onSaveInstanceState(
+            @NonNull Bundle outState) {
+
+        // save the selected event before rotation
+        outState.putString(
+                STATE_SELECTED,
+                selectedEventId
+        );
+
+        super.onSaveInstanceState(outState);
     }
 
     private void openLoginActivity() {
@@ -87,6 +240,7 @@ public class MainActivity extends AppCompatActivity
         );
 
         startActivity(intent);
+
         finish();
     }
 }
