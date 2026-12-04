@@ -3,7 +3,14 @@ package com.example.eiretogether;
 import android.content.Intent;
 import android.content.res.Configuration;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
+import android.view.View;
+import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
 import android.widget.Button;
+import android.widget.EditText;
+import android.widget.Spinner;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -21,9 +28,26 @@ public class MainActivity extends AppCompatActivity
     private static final String STATE_SELECTED = "selected_event";
 
     private FirebaseAuth mAuth;
+
     private Button btnLogout;
 
+    private EditText editSearch;
+    private Spinner categorySpinner;
+
     private String selectedEventId;
+
+    // categories used in the firebase dataset
+    private static final String[] CATEGORIES = {
+            "All Categories",
+            "Education & Skills",
+            "Environment & Volunteering",
+            "Health & Wellbeing",
+            "Sustainability & Makers",
+            "Arts & Culture",
+            "Family & Youth",
+            "Advice & Support",
+            "Social & Integration"
+    };
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -73,6 +97,9 @@ public class MainActivity extends AppCompatActivity
                     .commitNow();
         }
 
+        // set up search and category filtering
+        setupFilters();
+
         // check the current screen orientation
         if (isLandscape()) {
 
@@ -120,6 +147,102 @@ public class MainActivity extends AppCompatActivity
 
             openLoginActivity();
         });
+    }
+
+    // set up the search bar and category spinner
+    private void setupFilters() {
+
+        editSearch = findViewById(R.id.editSearch);
+
+        categorySpinner = findViewById(R.id.categorySpinner);
+
+        // populate the category spinner
+        ArrayAdapter<String> categoryAdapter =
+                new ArrayAdapter<>(
+                        this,
+                        android.R.layout.simple_spinner_item,
+                        CATEGORIES
+                );
+
+        categoryAdapter.setDropDownViewResource(
+                android.R.layout.simple_spinner_dropdown_item
+        );
+
+        categorySpinner.setAdapter(categoryAdapter);
+
+        // detect changes in the search bar
+        editSearch.addTextChangedListener(new TextWatcher() {
+
+            @Override
+            public void beforeTextChanged(
+                    CharSequence s,
+                    int start,
+                    int count,
+                    int after) {
+            }
+
+            @Override
+            public void onTextChanged(
+                    CharSequence s,
+                    int start,
+                    int before,
+                    int count) {
+
+                updateEventFilters();
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+            }
+        });
+
+        // detect changes in the selected category
+        categorySpinner.setOnItemSelectedListener(
+                new AdapterView.OnItemSelectedListener() {
+
+                    @Override
+                    public void onItemSelected(
+                            AdapterView<?> parent,
+                            View view,
+                            int position,
+                            long id) {
+
+                        updateEventFilters();
+                    }
+
+                    @Override
+                    public void onNothingSelected(
+                            AdapterView<?> parent) {
+                    }
+                });
+
+        updateEventFilters();
+    }
+
+    // send the selected filters to the event list fragment
+    private void updateEventFilters() {
+
+        if (editSearch == null || categorySpinner == null) {
+            return;
+        }
+
+        String query = editSearch.getText().toString();
+
+        Object selectedItem = categorySpinner.getSelectedItem();
+
+        String category = selectedItem == null
+                ? "All Categories" : selectedItem.toString();
+
+        Fragment fragment = getSupportFragmentManager()
+                .findFragmentById(R.id.listContainer);
+
+        if (fragment instanceof EventListFragment) {
+
+            EventListFragment eventListFragment =
+                    (EventListFragment) fragment;
+
+            eventListFragment.filterEvents(query, category);
+        }
     }
 
     @Override
@@ -224,6 +347,16 @@ public class MainActivity extends AppCompatActivity
         );
 
         super.onSaveInstanceState(outState);
+    }
+
+    @Override
+    protected void onRestoreInstanceState(
+            @NonNull Bundle savedInstanceState) {
+
+        super.onRestoreInstanceState(savedInstanceState);
+
+        // apply the restored search and category filters
+        updateEventFilters();
     }
 
     private void openLoginActivity() {

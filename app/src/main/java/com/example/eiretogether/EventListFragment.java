@@ -22,6 +22,7 @@ import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.database.ValueEventListener;
 
 import java.util.ArrayList;
+import java.util.Locale;
 
 public class EventListFragment extends Fragment {
 
@@ -42,6 +43,11 @@ public class EventListFragment extends Fragment {
     private ValueEventListener eventsListener;
 
     private final ArrayList<Event> eventList = new ArrayList<>();
+
+    private String searchQuery = "";
+    private String selectedCategory = "All Categories";
+
+    private boolean eventsLoaded = false;
 
     public EventListFragment() {
         // required empty constructor
@@ -79,6 +85,7 @@ public class EventListFragment extends Fragment {
         );
 
         recyclerView = view.findViewById(R.id.eventsRecyclerView);
+
         txtEventStatus = view.findViewById(R.id.txtEventStatus);
 
         // display events vertically
@@ -110,11 +117,14 @@ public class EventListFragment extends Fragment {
 
         // only load events for authenticated users
         if (FirebaseAuth.getInstance().getCurrentUser() != null) {
+
             loadEvents();
         }
     }
 
     private void loadEvents() {
+
+        eventsLoaded = false;
 
         txtEventStatus.setText("Loading events...");
         txtEventStatus.setVisibility(View.VISIBLE);
@@ -149,18 +159,10 @@ public class EventListFragment extends Fragment {
                     }
                 }
 
-                // refresh the recyclerview
-                adapter.updateEvents(eventList);
+                eventsLoaded = true;
 
-                if (eventList.isEmpty()) {
-
-                    txtEventStatus.setText("No events available");
-                    txtEventStatus.setVisibility(View.VISIBLE);
-
-                } else {
-
-                    txtEventStatus.setVisibility(View.GONE);
-                }
+                // apply the current search and category filters
+                applyFilters();
 
                 Log.d(TAG,
                         "Total events loaded: " + eventList.size());
@@ -172,15 +174,92 @@ public class EventListFragment extends Fragment {
 
                 Log.e(TAG, error.getMessage());
 
+                eventsLoaded = false;
+
+                eventList.clear();
+
+                if (adapter != null) {
+                    adapter.updateEvents(eventList);
+                }
+
                 if (txtEventStatus != null) {
 
                     txtEventStatus.setText("Unable to load events");
+
                     txtEventStatus.setVisibility(View.VISIBLE);
                 }
             }
         };
 
         eventsReference.addValueEventListener(eventsListener);
+    }
+
+    // receive the search and category from main activity
+    public void filterEvents(String query, String category) {
+
+        searchQuery = query.trim().toLowerCase(Locale.ROOT);
+
+        selectedCategory = category;
+
+        applyFilters();
+    }
+
+    // filter the events displayed in the recycler view
+    private void applyFilters() {
+
+        ArrayList<Event> filteredEvents = new ArrayList<>();
+
+        for (Event event : eventList) {
+
+            String title = event.title == null
+                    ? "" : event.title.toLowerCase(Locale.ROOT);
+
+            String description = event.description == null
+                    ? "" : event.description.toLowerCase(Locale.ROOT);
+
+            // check if the event matches the search
+            boolean matchesSearch =
+                    title.contains(searchQuery)
+                            || description.contains(searchQuery);
+
+            // check if the event matches the category
+            boolean matchesCategory =
+                    "All Categories".equals(selectedCategory)
+                            || selectedCategory.equals(event.category);
+
+            // only display events that match both filters
+            if (matchesSearch && matchesCategory) {
+
+                filteredEvents.add(event);
+            }
+        }
+
+        // update the recycler view
+        if (adapter != null) {
+
+            adapter.updateEvents(filteredEvents);
+        }
+
+        // display the correct status message
+        if (txtEventStatus != null && eventsLoaded) {
+
+            if (eventList.isEmpty()) {
+
+                txtEventStatus.setText("No events available");
+
+                txtEventStatus.setVisibility(View.VISIBLE);
+
+            } else if (filteredEvents.isEmpty()) {
+
+                txtEventStatus.setText("No matching events");
+
+                txtEventStatus.setVisibility(View.VISIBLE);
+
+            } else {
+
+                txtEventStatus.setVisibility(View.GONE);
+            }
+        }
     }
 
     @Override
