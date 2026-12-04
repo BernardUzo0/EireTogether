@@ -25,18 +25,83 @@
 
     "events": {
       ".read": "auth != null",
-      ".write": false
+
+      "$eventId": {
+        ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin' && !data.exists() && newData.exists()",
+
+        ".validate": "newData.hasChildren(['event_id', 'title', 'description', 'category', 'datetime', 'location', 'partner_organization', 'capacity', 'is_free'])",
+
+        "event_id": {
+          ".validate": "newData.val() === $eventId"
+        },
+
+        "title": {
+          ".validate": "newData.isString() && newData.val().length > 0"
+        },
+
+        "description": {
+          ".validate": "newData.isString() && newData.val().length > 0"
+        },
+
+        "category": {
+          ".validate": "newData.isString()"
+        },
+
+        "capacity": {
+          ".validate": "newData.isNumber() && newData.val() > 0"
+        },
+
+        "is_free": {
+          ".validate": "newData.isBoolean()"
+        },
+
+        "datetime": {
+          ".validate": "newData.hasChildren(['start', 'end', 'recurrence'])",
+
+          "start": {
+            ".validate": "newData.isString()"
+          },
+
+          "end": {
+            ".validate": "newData.isString()"
+          },
+
+          "recurrence": {
+            ".validate": "newData.val() === 'none' || newData.val() === 'daily' || newData.val() === 'weekly' || newData.val() === 'monthly'"
+          }
+        },
+
+        "location": {
+          ".validate": "newData.hasChildren(['venue_name', 'address', 'area', 'coordinates'])",
+
+          "coordinates": {
+            ".validate": "newData.hasChildren(['lat', 'lng'])",
+
+            "lat": {
+              ".validate": "newData.isNumber() && newData.val() >= -90 && newData.val() <= 90"
+            },
+
+            "lng": {
+              ".validate": "newData.isNumber() && newData.val() >= -180 && newData.val() <= 180"
+            }
+          }
+        },
+
+        "partner_organization": {
+          ".validate": "newData.hasChildren(['partner_id', 'name', 'contact_email'])"
+        }
+      }
     },
 
     "subscriptions": {
       "$uid": {
         ".read": "auth != null && auth.uid === $uid",
+
         "$eventId": {
           ".write": "auth != null && auth.uid === $uid && (!newData.exists() || root.child('events').child($eventId).exists())",
           ".validate": "newData.val() === true"
         }
       }
     }
-
   }
 }

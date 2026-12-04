@@ -25,6 +25,7 @@ public class AdminActivity extends AppCompatActivity {
     private TextView txtAdminEmail;
     private Button btnViewEvents;
     private Button btnAdminLogout;
+    private Button btnAddEvent;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -42,6 +43,22 @@ public class AdminActivity extends AppCompatActivity {
         txtAdminEmail = findViewById(R.id.txtAdminEmail);
         btnViewEvents = findViewById(R.id.btnViewEvents);
         btnAdminLogout = findViewById(R.id.btnAdminLogout);
+        btnAddEvent = findViewById(R.id.btnAddEvent);
+
+        // disable buttons until the role is verified
+        btnAddEvent.setEnabled(false);
+        btnViewEvents.setEnabled(false);
+
+        // open the add event screen
+        btnAddEvent.setOnClickListener(v -> {
+
+            Intent intent = new Intent(
+                    AdminActivity.this,
+                    AddEventActivity.class
+            );
+
+            startActivity(intent);
+        });
 
         // open the community events screen
         btnViewEvents.setOnClickListener(v -> {
@@ -71,9 +88,13 @@ public class AdminActivity extends AppCompatActivity {
 
         btnViewEvents.setEnabled(false);
 
+        btnAddEvent.setEnabled(false);
+
         // check that the user is logged in
         if (currentUser == null) {
+
             logout();
+
             return;
         }
 
@@ -92,16 +113,20 @@ public class AdminActivity extends AppCompatActivity {
                                     return;
                                 }
 
-                                String role = snapshot.getValue(String.class);
+                                String role =
+                                        snapshot.getValue(String.class);
 
                                 // check administrator permissions
                                 if ("admin".equals(role)) {
 
                                     txtAdminEmail.setText(
-                                            "Welcome, " + currentUser.getEmail()
+                                            "Welcome, "
+                                                    + currentUser.getEmail()
                                     );
 
                                     btnViewEvents.setEnabled(true);
+
+                                    btnAddEvent.setEnabled(true);
 
                                 } else {
 
@@ -150,6 +175,7 @@ public class AdminActivity extends AppCompatActivity {
         );
 
         startActivity(intent);
+
         finish();
     }
 }

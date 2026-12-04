@@ -68,7 +68,7 @@ public class MainActivity extends AppCompatActivity
         btnLogout = findViewById(R.id.btnLogout);
 
         btnSubscriptions = findViewById(R.id.btnSubscriptions);
-
+        Button btnCalendar = findViewById(R.id.btnCalendar);
         // restore the selected event after rotation
         if (savedInstanceState != null) {
 
@@ -143,6 +143,17 @@ public class MainActivity extends AppCompatActivity
             Intent intent = new Intent(
                     MainActivity.this,
                     MySubscriptionsActivity.class
+            );
+
+            startActivity(intent);
+        });
+
+        // open the event calendar
+        btnCalendar.setOnClickListener(v -> {
+
+            Intent intent = new Intent(
+                    MainActivity.this,
+                    CalendarActivity.class
             );
 
             startActivity(intent);

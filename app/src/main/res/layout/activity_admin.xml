@@ -48,6 +48,16 @@
             android:enabled="false" />
 
         <Button
+            android:id="@+id/btnAddEvent"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Add Community Event"
+            android:textColor="@color/white"
+            android:backgroundTint="@color/primary"
+            android:enabled="false"
+            android:layout_marginBottom="8dp" />
+
+        <Button
             android:id="@+id/btnViewEvents"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

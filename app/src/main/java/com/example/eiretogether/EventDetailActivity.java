@@ -26,12 +26,16 @@ public class EventDetailActivity extends AppCompatActivity {
         String eventId = getIntent()
                 .getStringExtra(MainActivity.EXTRA_EVENT_ID);
 
-        // check whether the event was opened from subscriptions
+        // check where the event was opened from
         boolean fromSubscriptions = getIntent()
                 .getBooleanExtra("from_subscriptions", false);
 
+        boolean fromCalendar = getIntent()
+                .getBooleanExtra("from_calendar", false);
+
         // return to the main activity in landscape
         if (!fromSubscriptions
+                && !fromCalendar
                 && getResources().getConfiguration().orientation
                 == Configuration.ORIENTATION_LANDSCAPE) {
 
@@ -77,7 +81,8 @@ public class EventDetailActivity extends AppCompatActivity {
         super.onStart();
 
         if (!isFinishing()
-                && FirebaseAuth.getInstance().getCurrentUser() == null) {
+                && FirebaseAuth.getInstance()
+                .getCurrentUser() == null) {
 
             openLoginActivity();
         }
