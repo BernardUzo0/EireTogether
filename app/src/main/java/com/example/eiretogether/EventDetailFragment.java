@@ -84,9 +84,22 @@ public class EventDetailFragment extends Fragment {
                 view.findViewById(R.id.txtDetailInformation);
 
         btnSubscribe = view.findViewById(R.id.btnSubscribe);
+        Button btnReminder = view.findViewById(R.id.btnReminder);
 
         // subscribe or unsubscribe when clicked
         btnSubscribe.setOnClickListener(v -> toggleSubscription());
+
+        // display the event reminder options
+        btnReminder.setOnClickListener(v -> {
+
+            String eventId = requireArguments()
+                    .getString(ARG_EVENT_ID);
+
+            EventReminder.showOptions(
+                    requireActivity(),
+                    eventId
+            );
+        });
 
         return view;
     }
@@ -245,8 +258,15 @@ public class EventDetailFragment extends Fragment {
 
         Task<Void> task;
 
-        if (removingSubscription) {
+        String reminderUserId = subscriptionReference
+                .getParent().getKey();
 
+        String reminderEventId = subscriptionReference.getKey();
+
+        android.content.Context reminderContext =
+                requireContext().getApplicationContext();
+
+        if (removingSubscription) {
             // remove the subscription from firebase
             task = subscriptionReference.removeValue();
 
@@ -264,8 +284,14 @@ public class EventDetailFragment extends Fragment {
 
             if (removingSubscription) {
 
-                showMessage("Unsubscribed successfully");
+                // cancel the reminder when the user unsubscribes
+                EventReminder.cancel(
+                        reminderContext,
+                        reminderUserId,
+                        reminderEventId
+                );
 
+                showMessage("Unsubscribed successfully");
             } else {
 
                 showMessage("Subscribed successfully");

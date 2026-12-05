@@ -29,9 +29,17 @@
             android:text="Subscribe to Event"
             android:textColor="@color/white"
             android:backgroundTint="@color/primary"
-            android:enabled="false"
             android:visibility="gone"
             android:layout_marginBottom="16dp" />
+
+        <Button
+            android:id="@+id/btnReminder"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Event Reminder"
+            android:textColor="@color/white"
+            android:backgroundTint="@color/primary"
+            android:layout_marginTop="8dp" />
 
         <TextView
             android:id="@+id/txtDetailInformation"
