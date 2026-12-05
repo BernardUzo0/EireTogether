@@ -15,7 +15,8 @@ public class EventDetailActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
 
         // check that the user is logged in
-        if (FirebaseAuth.getInstance().getCurrentUser() == null) {
+        if (FirebaseAuth.getInstance()
+                .getCurrentUser() == null) {
 
             openLoginActivity();
 
@@ -33,9 +34,13 @@ public class EventDetailActivity extends AppCompatActivity {
         boolean fromCalendar = getIntent()
                 .getBooleanExtra("from_calendar", false);
 
+        boolean fromMap = getIntent()
+                .getBooleanExtra("from_map", false);
+
         // return to the main activity in landscape
         if (!fromSubscriptions
                 && !fromCalendar
+                && !fromMap
                 && getResources().getConfiguration().orientation
                 == Configuration.ORIENTATION_LANDSCAPE) {
 

@@ -69,6 +69,7 @@ public class MainActivity extends AppCompatActivity
 
         btnSubscriptions = findViewById(R.id.btnSubscriptions);
         Button btnCalendar = findViewById(R.id.btnCalendar);
+        Button btnMap = findViewById(R.id.btnMap);
         // restore the selected event after rotation
         if (savedInstanceState != null) {
 
@@ -154,6 +155,17 @@ public class MainActivity extends AppCompatActivity
             Intent intent = new Intent(
                     MainActivity.this,
                     CalendarActivity.class
+            );
+
+            startActivity(intent);
+        });
+
+        // open the community event map
+        btnMap.setOnClickListener(v -> {
+
+            Intent intent = new Intent(
+                    MainActivity.this,
+                    MapActivity.class
             );
 
             startActivity(intent);
