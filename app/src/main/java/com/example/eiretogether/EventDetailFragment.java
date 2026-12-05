@@ -7,6 +7,7 @@ import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.TextView;
 import android.widget.Toast;
+import android.content.Intent;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -85,6 +86,8 @@ public class EventDetailFragment extends Fragment {
 
         btnSubscribe = view.findViewById(R.id.btnSubscribe);
         Button btnReminder = view.findViewById(R.id.btnReminder);
+        Button btnFeedbackSurvey =
+                view.findViewById(R.id.btnFeedbackSurvey);
 
         // subscribe or unsubscribe when clicked
         btnSubscribe.setOnClickListener(v -> toggleSubscription());
@@ -99,6 +102,25 @@ public class EventDetailFragment extends Fragment {
                     requireActivity(),
                     eventId
             );
+        });
+
+        // open the event feedback survey
+        btnFeedbackSurvey.setOnClickListener(v -> {
+
+            String eventId = requireArguments()
+                    .getString(ARG_EVENT_ID);
+
+            Intent intent = new Intent(
+                    requireActivity(),
+                    SurveyActivity.class
+            );
+
+            intent.putExtra(
+                    MainActivity.EXTRA_EVENT_ID,
+                    eventId
+            );
+
+            startActivity(intent);
         });
 
         return view;

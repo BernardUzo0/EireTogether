@@ -102,6 +102,62 @@
           ".validate": "newData.val() === true"
         }
       }
+    },
+
+    "surveys": {
+      ".read": "auth != null",
+
+      "$eventId": {
+        ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin' && root.child('events').child($eventId).exists() && !data.exists() && newData.exists()",
+
+        ".validate": "newData.hasChildren(['question1', 'question2', 'question3'])",
+
+        "question1": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 200"
+        },
+
+        "question2": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 200"
+        },
+
+        "question3": {
+          ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 200"
+        },
+
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+
+    "survey_responses": {
+      "$eventId": {
+        ".read": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin'",
+
+        "$uid": {
+          ".read": "auth != null && auth.uid === $uid",
+
+          ".write": "auth != null && auth.uid === $uid && root.child('surveys').child($eventId).exists() && root.child('events').child($eventId).exists() && root.child('subscriptions').child($uid).child($eventId).val() === true && !data.exists() && newData.exists()",
+
+          ".validate": "newData.hasChildren(['answer1', 'answer2', 'answer3'])",
+
+          "answer1": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 500"
+          },
+
+          "answer2": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 500"
+          },
+
+          "answer3": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 500"
+          },
+
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
     }
   }
 }

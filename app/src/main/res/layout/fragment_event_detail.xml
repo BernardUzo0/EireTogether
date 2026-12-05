@@ -41,6 +41,15 @@
             android:backgroundTint="@color/primary"
             android:layout_marginTop="8dp" />
 
+        <Button
+            android:id="@+id/btnFeedbackSurvey"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Feedback Survey"
+            android:textColor="@color/white"
+            android:backgroundTint="@color/primary"
+            android:layout_marginTop="8dp" />
+
         <TextView
             android:id="@+id/txtDetailInformation"
             android:layout_width="match_parent"

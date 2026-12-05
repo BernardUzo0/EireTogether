@@ -26,6 +26,7 @@ public class AdminActivity extends AppCompatActivity {
     private Button btnViewEvents;
     private Button btnAdminLogout;
     private Button btnAddEvent;
+    private Button btnManageSurveys;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -44,10 +45,12 @@ public class AdminActivity extends AppCompatActivity {
         btnViewEvents = findViewById(R.id.btnViewEvents);
         btnAdminLogout = findViewById(R.id.btnAdminLogout);
         btnAddEvent = findViewById(R.id.btnAddEvent);
+        btnManageSurveys = findViewById(R.id.btnManageSurveys);
 
         // disable buttons until the role is verified
         btnAddEvent.setEnabled(false);
         btnViewEvents.setEnabled(false);
+        btnManageSurveys.setEnabled(false);
 
         // open the add event screen
         btnAddEvent.setOnClickListener(v -> {
@@ -71,6 +74,19 @@ public class AdminActivity extends AppCompatActivity {
             startActivity(intent);
         });
 
+        // open the administrator survey screen
+        btnManageSurveys.setOnClickListener(v -> {
+
+            Intent intent = new Intent(
+                    AdminActivity.this,
+                    SurveyActivity.class
+            );
+
+            intent.putExtra("admin_mode", true);
+
+            startActivity(intent);
+        });
+
         // log the administrator out
         btnAdminLogout.setOnClickListener(v -> logout());
     }
@@ -89,6 +105,8 @@ public class AdminActivity extends AppCompatActivity {
         btnViewEvents.setEnabled(false);
 
         btnAddEvent.setEnabled(false);
+
+        btnManageSurveys.setEnabled(false);
 
         // check that the user is logged in
         if (currentUser == null) {
@@ -127,6 +145,8 @@ public class AdminActivity extends AppCompatActivity {
                                     btnViewEvents.setEnabled(true);
 
                                     btnAddEvent.setEnabled(true);
+
+                                    btnManageSurveys.setEnabled(true);
 
                                 } else {
 
