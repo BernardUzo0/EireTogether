@@ -12,6 +12,7 @@ public class EventDetailActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+
         super.onCreate(savedInstanceState);
 
         // check that the user is logged in
@@ -37,10 +38,14 @@ public class EventDetailActivity extends AppCompatActivity {
         boolean fromMap = getIntent()
                 .getBooleanExtra("from_map", false);
 
+        boolean fromNearby = getIntent()
+                .getBooleanExtra("from_nearby", false);
+
         // return to the main activity in landscape
         if (!fromSubscriptions
                 && !fromCalendar
                 && !fromMap
+                && !fromNearby
                 && getResources().getConfiguration().orientation
                 == Configuration.ORIENTATION_LANDSCAPE) {
 
@@ -83,6 +88,7 @@ public class EventDetailActivity extends AppCompatActivity {
 
     @Override
     protected void onStart() {
+
         super.onStart();
 
         if (!isFinishing()

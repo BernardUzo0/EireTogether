@@ -70,6 +70,7 @@ public class MainActivity extends AppCompatActivity
         btnSubscriptions = findViewById(R.id.btnSubscriptions);
         Button btnCalendar = findViewById(R.id.btnCalendar);
         Button btnMap = findViewById(R.id.btnMap);
+        Button btnNearby = findViewById(R.id.btnNearby);
         // restore the selected event after rotation
         if (savedInstanceState != null) {
 
@@ -166,6 +167,17 @@ public class MainActivity extends AppCompatActivity
             Intent intent = new Intent(
                     MainActivity.this,
                     MapActivity.class
+            );
+
+            startActivity(intent);
+        });
+
+        // open the nearby events screen
+        btnNearby.setOnClickListener(v -> {
+
+            Intent intent = new Intent(
+                    MainActivity.this,
+                    NearbyActivity.class
             );
 
             startActivity(intent);

@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/background"
+    android:padding="16dp">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Nearby Events"
+        android:textSize="28sp"
+        android:textStyle="bold"
+        android:textColor="@color/primary"
+        android:layout_marginBottom="8dp" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Discover community events near your current location"
+        android:textSize="14sp"
+        android:textColor="@color/text_colour"
+        android:layout_marginBottom="12dp" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Search radius"
+        android:textStyle="bold"
+        android:textColor="@color/text_colour" />
+
+    <Spinner
+        android:id="@+id/spinnerRadius"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:backgroundTint="@color/primary"
+        android:layout_marginBottom="8dp" />
+
+    <Button
+        android:id="@+id/btnRefreshLocation"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Refresh Location"
+        android:textColor="@color/white"
+        android:backgroundTint="@color/primary" />
+
+    <TextView
+        android:id="@+id/txtNearbyStatus"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Getting your location..."
+        android:textColor="@color/primary"
+        android:textStyle="bold"
+        android:paddingTop="12dp"
+        android:paddingBottom="12dp" />
+
+    <ListView
+        android:id="@+id/listNearbyEvents"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:background="@color/white"
+        android:dividerHeight="1dp" />
+
+    <Button
+        android:id="@+id/btnBack"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Back to Events"
+        android:textColor="@color/white"
+        android:backgroundTint="@color/primary"
+        android:layout_marginTop="12dp" />
+
+</LinearLayout>
