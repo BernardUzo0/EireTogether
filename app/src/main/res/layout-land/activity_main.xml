@@ -27,7 +27,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:hint="Search events"
+            android:hint="@string/home_search_hint"
             android:inputType="text"
             android:textColor="@color/text_colour"
             android:textColorHint="#666666" />

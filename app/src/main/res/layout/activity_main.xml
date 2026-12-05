@@ -27,15 +27,18 @@
         android:id="@+id/editSearch"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:hint="Search events"
+        android:hint="@string/home_search_hint"
         android:textColor="@color/text_colour"
         android:textColorHint="#666666"
-        android:inputType="text" />
+        android:inputType="text"
+        android:minHeight="48dp"
+        android:imeOptions="actionDone"/>
 
     <Spinner
         android:id="@+id/categorySpinner"
         android:layout_width="match_parent"
-        android:layout_height="48dp" />
+        android:layout_height="wrap_content"
+        android:minHeight="48dp" />
 
     <LinearLayout
         android:layout_width="match_parent"

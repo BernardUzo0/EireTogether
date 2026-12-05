@@ -1,4 +1,3 @@
-
 package com.example.eiretogether;
 
 import android.Manifest;
@@ -455,6 +454,14 @@ public class NearbyActivity extends AppCompatActivity
                             .child("title")
                             .getValue(String.class);
 
+                    // retrieve the listing type
+                    String type = eventSnapshot
+                            .child("type")
+                            .getValue(String.class);
+
+                    String listingType = "service".equals(type)
+                            ? "Service" : "Event";
+
                     String venue = eventSnapshot
                             .child("location")
                             .child("venue_name")
@@ -499,7 +506,7 @@ public class NearbyActivity extends AppCompatActivity
 
                     NearbyEvent event = new NearbyEvent(
                             eventId,
-                            title,
+                            listingType + ": " + title,
                             venue,
                             latitude,
                             longitude
@@ -530,7 +537,7 @@ public class NearbyActivity extends AppCompatActivity
                 adapter.notifyDataSetChanged();
 
                 txtNearbyStatus.setText(
-                        "Unable to load events"
+                        "Unable to load events and services"
                 );
             }
         };
@@ -593,11 +600,11 @@ public class NearbyActivity extends AppCompatActivity
 
         adapter.notifyDataSetChanged();
 
-        // display the number of nearby events
+        // display the number of nearby listings
         if (nearbyEvents.isEmpty()) {
 
             txtNearbyStatus.setText(
-                    "No events within "
+                    "No events or services within "
                             + selectedRadius + " km"
             );
 
@@ -605,7 +612,7 @@ public class NearbyActivity extends AppCompatActivity
 
             txtNearbyStatus.setText(
                     nearbyEvents.size()
-                            + " event(s) within "
+                            + " listing(s) within "
                             + selectedRadius + " km"
             );
         }

@@ -232,6 +232,14 @@ public class MapActivity extends AppCompatActivity
                             .child("title")
                             .getValue(String.class);
 
+                    // retrieve the listing type
+                    String type = eventSnapshot
+                            .child("type")
+                            .getValue(String.class);
+
+                    String listingType = "service".equals(type)
+                            ? "Service" : "Event";
+
                     String category = eventSnapshot
                             .child("category")
                             .getValue(String.class);
@@ -295,11 +303,11 @@ public class MapActivity extends AppCompatActivity
                         information += " - " + venue;
                     }
 
-                    // add a marker for the event
+                    // add a marker for the event or service
                     Marker marker = map.addMarker(
                             new MarkerOptions()
                                     .position(eventLocation)
-                                    .title(title)
+                                    .title(listingType + ": " + title)
                                     .snippet(information)
                     );
 
@@ -312,23 +320,23 @@ public class MapActivity extends AppCompatActivity
                     eventCount++;
                 }
 
-                // display the number of events
+                // display the number of listings
                 if (eventCount == 0) {
 
                     txtMapStatus.setText(
-                            "No events with locations found"
+                            "No events or services with locations found"
                     );
 
                 } else if (eventCount == 1) {
 
                     txtMapStatus.setText(
-                            "1 event on the map"
+                            "1 listing on the map"
                     );
 
                 } else {
 
                     txtMapStatus.setText(
-                            eventCount + " events on the map"
+                            eventCount + " listings on the map"
                     );
                 }
             }

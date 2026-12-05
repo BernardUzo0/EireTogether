@@ -357,11 +357,11 @@ public class EventDetailFragment extends Fragment {
 
         } else if (subscribed) {
 
-            btnSubscribe.setText("Unsubscribe from Event");
+            btnSubscribe.setText("Unsubscribe");
 
         } else {
 
-            btnSubscribe.setText("Subscribe to Event");
+            btnSubscribe.setText("Subscribe");
         }
     }
 
@@ -372,7 +372,9 @@ public class EventDetailFragment extends Fragment {
 
         StringBuilder details = new StringBuilder();
 
-        // display the general information
+// display the listing type and general information
+        addDetail(details, "Type", event.getListingType());
+
         addDetail(details, "Category", event.category);
 
         addDetail(details, "Description", event.description);
@@ -421,7 +423,7 @@ public class EventDetailFragment extends Fragment {
                 String.valueOf(event.capacity));
 
         addDetail(details, "Cost",
-                event.is_free ? "Free" : "Paid event");
+                event.is_free ? "Free" : "Paid");
 
         // display accessibility information
         if (event.accessibility != null

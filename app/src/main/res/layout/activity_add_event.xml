@@ -21,6 +21,23 @@
             android:textColor="@color/primary"
             android:layout_marginBottom="16dp" />
 
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Listing type"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:textColor="@color/text_colour"
+            android:labelFor="@id/spinnerType"
+            android:layout_marginTop="12dp" />
+
+        <Spinner
+            android:id="@+id/spinnerType"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:layout_marginBottom="12dp" />
+
         <EditText
             android:id="@+id/editTitle"
             android:layout_width="match_parent"

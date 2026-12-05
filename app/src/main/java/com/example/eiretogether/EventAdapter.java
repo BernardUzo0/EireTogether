@@ -59,8 +59,10 @@ public class EventAdapter
 
         // display the event information
         holder.title.setText(event.title);
-        holder.category.setText(event.category);
-
+// display the listing type and category
+        holder.category.setText(
+                event.getListingType() + " • " + event.category
+        );
         if (event.location != null) {
             holder.location.setText(event.location.venue_name);
         } else {

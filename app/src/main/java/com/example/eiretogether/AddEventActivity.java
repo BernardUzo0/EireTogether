@@ -127,6 +127,23 @@ public class AddEventActivity extends AppCompatActivity {
         );
 
         spinnerRecurrence.setAdapter(recurrenceAdapter);
+
+        // set up the listing type spinner
+        Spinner spinnerType = findViewById(R.id.spinnerType);
+
+        String[] listingTypes = {"Event", "Service"};
+
+        ArrayAdapter<String> typeAdapter = new ArrayAdapter<>(
+                this,
+                android.R.layout.simple_spinner_item,
+                listingTypes
+        );
+
+        typeAdapter.setDropDownViewResource(
+                android.R.layout.simple_spinner_dropdown_item
+        );
+
+        spinnerType.setAdapter(typeAdapter);
     }
 
     private void checkAdmin() {
@@ -454,6 +471,15 @@ public class AddEventActivity extends AppCompatActivity {
         btnSaveEvent.setEnabled(false);
 
         btnSaveEvent.setText("Publishing...");
+
+        // store whether the listing is an event or service
+        Spinner spinnerType = findViewById(R.id.spinnerType);
+
+        String listingType = spinnerType.getSelectedItem()
+                .toString();
+
+        event.put("type",
+                listingType.equals("Service") ? "service" : "event");
 
         // save the event to firebase
         eventReference.setValue(event)

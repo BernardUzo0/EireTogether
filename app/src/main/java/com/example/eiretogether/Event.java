@@ -11,7 +11,7 @@ public class Event {
     public String title;
     public String description;
     public String category;
-
+    public String type;
     public PartnerOrganization partner_organization;
     public EventDateTime datetime;
     public EventLocation location;
@@ -22,6 +22,12 @@ public class Event {
 
     // empty constructor required by firebase
     public Event() {
+    }
+
+    // display the listing type
+    @com.google.firebase.database.Exclude
+    public String getListingType() {
+        return "service".equals(type) ? "Service" : "Event";
     }
 
     // store the organisation details
